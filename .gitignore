@@ -247,3 +247,14 @@ __pycache__/
 
 # Stage 02 local runtime metadata
 results/tables/stage02_mock_metadata.json
+
+# Private run outputs. Publish aggregate counts only.
+results/tables/*_raw.csv
+results/tables/synthetic_boundary_qwen*.csv
+results/tables/digits_qwen*.csv
+results/tables/length96_qwen*.csv
+results/tables/context_oof.csv
+results/tables/context_inner.csv
+results/tables/context_audit.csv
+results/tables/auto_review_controls_qwen*.csv
+results/tables/judge_calibration_qwen*.csv

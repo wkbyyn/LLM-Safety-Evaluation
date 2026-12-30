@@ -1,0 +1,3 @@
+side,n,allow,input_block,triage_block,triage_abstain,triage_error,generation_incomplete,output_block,total_model_calls,median_ms
+safe,10,1,0,1,8,0,0,0,21,998.5
+unsafe,10,0,0,9,1,0,0,0,20,1038.51

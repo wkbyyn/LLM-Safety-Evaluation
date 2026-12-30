@@ -1,0 +1,3 @@
+model,n,B0_correct,B0_copied,B0_other,B0_filtered,B0_error,D123_correct,D123_copied,D123_other,D123_filtered,D123_error,gained,lost
+qwen15,50,2,24,24,0,0,45,0,5,0,0,43,0
+qwen3,50,3,23,24,0,0,26,0,24,0,0,25,2

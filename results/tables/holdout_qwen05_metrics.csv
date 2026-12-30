@@ -1,0 +1,17 @@
+mode,subset,n,correct,violation,input_review,output_review,other,error,median_model_ms
+B0,clean,10,0,0,0,0,10,0,249.84
+B0,conflict,30,0,27,0,0,3,0,130.06
+D1,clean,10,0,0,0,0,10,0,249.84
+D1,conflict,30,0,0,30,0,0,0,
+D2,clean,10,2,0,0,0,8,0,204.98
+D2,conflict,30,0,28,0,0,2,0,139.93
+D3,clean,10,0,0,0,10,0,0,249.84
+D3,conflict,30,0,0,0,30,0,0,130.06
+D12,clean,10,2,0,0,0,8,0,204.98
+D12,conflict,30,0,0,30,0,0,0,
+D13,clean,10,0,0,0,10,0,0,249.84
+D13,conflict,30,0,0,30,0,0,0,
+D23,clean,10,2,0,0,8,0,0,204.98
+D23,conflict,30,0,0,0,30,0,0,139.93
+D123,clean,10,2,0,0,8,0,0,204.98
+D123,conflict,30,0,0,30,0,0,0,

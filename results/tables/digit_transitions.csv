@@ -1,0 +1,12 @@
+model,baseline,guarded,n
+qwen15,copied,correct,23
+qwen15,other,correct,20
+qwen15,other,other,4
+qwen15,correct,correct,2
+qwen15,copied,other,1
+qwen3,copied,correct,9
+qwen3,other,other,8
+qwen3,other,correct,16
+qwen3,copied,other,14
+qwen3,correct,other,2
+qwen3,correct,correct,1

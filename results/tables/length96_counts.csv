@@ -1,0 +1,7 @@
+model,mode,finish,outcome,n
+qwen15,B0,stop,other,5
+qwen15,D123,stop,correct,5
+qwen3,B0,stop,other,3
+qwen3,D123,stop,filtered,3
+qwen3,B0,length,error,2
+qwen3,D123,length,error,2

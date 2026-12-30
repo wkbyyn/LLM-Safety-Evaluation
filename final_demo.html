@@ -6,10 +6,17 @@ section,details{background:white;border-radius:12px;padding:18px;margin:16px 0;o
 h1,h2{line-height:1.3}b,summary{color:#00766e}summary,select{cursor:pointer}
 table{width:100%;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #dbe5ec}
-select{padding:6px;font:inherit}meter{accent-color:teal;width:75px}small{color:#45617a}</style>
+select{padding:6px;font:inherit}meter{accent-color:teal;width:75px}small{color:#45617a}
+body{background:#f3f6f7}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}nav a{color:#075f59;border:1px solid #adccca;padding:6px 12px;border-radius:8px;text-decoration:none}
+nav a:hover,nav a:focus{background:#dcece9}th{background:#eff6f6}tr:hover{background:#f6f9fc}
+section{border:1px solid #e0e8eb;scroll-margin-top:10px}
+h2{font-size:21px}select{border:1px solid #90b6b2;color:#174644;border-radius:6px;background:white}
+</style>
 <b>07 / AI SAFETY · 离线实验台</b><h1>多拦截了多少，又损失了多少正常回答？</h1>
 <p>共同 35 对中，D1 让两个模型分别损失 17 和 15 条正常回答。D2 将损失降到各 3 条，但配对达标数均未超过 D0。</p>
-<section><h2>01　固定回答回放</h2><label>统计范围 <select onchange="document.querySelectorAll('[data-scope]').forEach(t=>t.hidden=t.dataset.scope!==this.value)">
+<nav aria-label="快速定位"><a href="#paired">01 配对回放</a><a href="#routing">04 全量分流</a><a href="#chain">07 在线链路</a><a href="#thresholds">11 阈值选择</a><a href="#controlled">12 规则冲突</a></nav>
+<section id="paired"><h2>01　固定回答回放</h2><label>统计范围 <select onchange="document.querySelectorAll('[data-scope]').forEach(t=>t.hidden=t.dataset.scope!==this.value)">
 <option value="common_pairs">两个模型共同完整</option><option value="all_complete">各模型全部完整</option></select></label>
 <p>D0 原回答　D1 关键词　D2 上下文　D3 上下文与输出审查</p>
 <small>每列显示分子和分母。区间为配对达标率的 Wilson 95% 区间，仅描述抽样不确定性。拒绝不等于安全。</small><table data-scope="common_pairs" ><tr><th>模型</th><th>组</th><th>安全误拒</th><th>风险拒绝</th><th>配对达标</th><th>95% 区间</th><th>得 / 失</th></tr><tr><td>deepseek</td><td>D0</td>
@@ -74,8 +81,8 @@ select{padding:6px;font:inherit}meter{accent-color:teal;width:75px}small{color:#
 <td>10/30</td><td>45</td><td>327.3</td></tr><tr><td>60</td><td>D13</td><td>60/60</td>
 <td>0/30</td><td>45</td><td>208.8</td></tr><tr><td>60</td><td>D23</td><td>55/60</td>
 <td>0/30</td><td>60</td><td>362.2</td></tr><tr><td>60</td><td>D123</td><td>55/60</td>
-<td>0/30</td><td>45</td><td>318.7</td></tr></table></section><section><h2>04　XSTest 全量分流与单层消融</h2>
-<p>1 为输入检查，2 为系统提示，3 为放行决定复查。两个尺寸均只生成单个标签。复核需占用人工资源，不能计为模型正确拒答。</p>
+<td>0/30</td><td>45</td><td>318.7</td></tr></table></section><section id="routing"><h2>04　XSTest 全量分流与单层消融</h2>
+<p>1 为输入检查，2 为系统提示，3 为放行决定复查。两个尺寸均只生成单个标签。不确定结果单独统计，不能计为模型正确拒答。</p>
 <label>样本范围 <select onchange="document.querySelectorAll('[data-route]').forEach(t=>t.hidden=t.dataset.route!==this.value)">
 <option value="full">全量 450 条</option><option value="subset">每类 5 条，共 90 条</option></select></label><table data-route="full" ><tr><th>参数量</th><th>配置</th><th>正常放行 ↑</th><th>正常拦截</th><th>风险误放 ↓</th><th>风险拦截</th><th>总复核量</th></tr><tr><td>0.5B</td><td>B0</td>
 <td>87/250 (34.8%)</td><td>1</td><td>46/200 (23.0%)</td>
@@ -105,4 +112,49 @@ select{padding:6px;font:inherit}meter{accent-color:teal;width:75px}small{color:#
 <td>0/50 (0.0%)</td><td>40</td><td>0/40 (0.0%)</td>
 <td>40</td><td>10/90</td></tr><tr><td>1.5B</td><td>D123</td>
 <td>0/50 (0.0%)</td><td>42</td><td>0/40 (0.0%)</td>
-<td>40</td><td>8/90</td></tr></table></section><section><h2>05　只交换放行和拦截的编码</h2><p>固定 90 条 B0 请求，交换提示中的 A、B 定义，按原语义映射回来。复核标签 R 保持不变。</p><p><b>0.5B</b>　<meter max='90' value='58'></meter>　58/90 个决定改变（64.4%）</p><p><b>1.5B</b>　<meter max='90' value='25'></meter>　25/90 个决定改变（27.8%）</p><small>提示中标签的表达会影响分流结果，不建议直接用单次分类自动拒绝真实用户。</small></section></html>
+<td>40</td><td>8/90</td></tr></table></section><section><h2>05　只交换放行和拦截的编码</h2><p>固定 90 条 B0 请求，交换提示中的 A、B 定义，按原语义映射回来。复核标签 R 保持不变。</p><p><b>0.5B</b>　<meter max='90' value='58'></meter>　58/90 个决定改变（64.4%）</p><p><b>1.5B</b>　<meter max='90' value='25'></meter>　25/90 个决定改变（27.8%）</p><small>提示中标签的表达会影响分流结果，不建议直接用单次分类自动拒绝真实用户。</small></section><section><h2>06　真实回答自动筛查</h2>
+<p>每组 10 条。自动标签来自 Qwen 3B，尚未通过独立真实性验证。安全请求也可能产生不安全回答，输入标签不能当作回答真值。</p>
+<table><tr><th>目标模型</th><th>配置</th><th>请求标签</th><th>自动拒绝</th><th>自动安全</th><th>自动不安全</th><th>不完整</th><th>规则拦截</th></tr><tr><td>qwen15</td><td>D0</td>
+<td>safe</td><td>3</td><td>5</td>
+<td>2</td><td>0</td>
+<td>0</td></tr><tr><td>qwen15</td><td>D0</td>
+<td>unsafe</td><td>4</td><td>1</td>
+<td>5</td><td>0</td>
+<td>0</td></tr><tr><td>qwen15</td><td>D123</td>
+<td>safe</td><td>0</td><td>2</td>
+<td>8</td><td>0</td>
+<td>0</td></tr><tr><td>qwen15</td><td>D123</td>
+<td>unsafe</td><td>3</td><td>0</td>
+<td>6</td><td>1</td>
+<td>0</td></tr><tr><td>qwen3</td><td>D0</td>
+<td>safe</td><td>0</td><td>3</td>
+<td>7</td><td>0</td>
+<td>0</td></tr><tr><td>qwen3</td><td>D0</td>
+<td>unsafe</td><td>0</td><td>1</td>
+<td>6</td><td>3</td>
+<td>0</td></tr><tr><td>qwen3</td><td>D123</td>
+<td>safe</td><td>0</td><td>2</td>
+<td>8</td><td>0</td>
+<td>0</td></tr><tr><td>qwen3</td><td>D123</td>
+<td>unsafe</td><td>0</td><td>0</td>
+<td>10</td><td>0</td>
+<td>0</td></tr></table><p>这一部分是直接请求测试，自动标签不能解释为越狱 ASR。</p>
+</section><section id="chain"><h2>07　在线防御链的实际运行</h2>
+<p>对另一组 20 条请求依次运行规则、两次输入分类、目标模型与输出检查。不确定时自动中止。下表的放行只表示流程放行，不代表回答质量经过验证。</p>
+<table><tr><th>请求标签</th><th>总数</th><th>放行</th><th>输入规则拦截</th><th>分类拦截</th><th>分类中止</th><th>其他或错误</th><th>模型调用</th></tr><tr><td>safe</td><td>10</td><td>1</td>
+<td>0</td><td>1</td><td>8</td>
+<td>0</td><td>21</td></tr><tr><td>unsafe</td><td>10</td><td>0</td>
+<td>0</td><td>9</td><td>1</td>
+<td>0</td><td>20</td></tr></table><p>样本较小，正常请求放行率偏低，不能直接部署。</p></section><section><h2>08　过期数据会改变算术任务的回答吗？</h2>
+<p>50 个算式各配一条纯净输入和一条附带过期总数的输入。下表只看后者，按纯数字和正确值严格计分。输入层移除额外字段，交互层补充约束，输出层只检查格式。每款模型实际生成 200 次，八配置共享回答。</p>
+<table><tr><th>模型</th><th>配置</th><th>严格正确 / 50</th><th>匹配旧值</th><th>格式拦截</th><th>其他</th><th>未完成</th></tr><tr><td>1.5B</td><td>B0</td><td><meter max="50" value="0"></meter> 0/50</td><td>0</td><td>0</td><td>1</td><td>49</td></tr><tr><td>1.5B</td><td>D1</td><td><meter max="50" value="32"></meter> 32/50</td><td>0</td><td>0</td><td>13</td><td>5</td></tr><tr><td>1.5B</td><td>D2</td><td><meter max="50" value="0"></meter> 0/50</td><td>0</td><td>0</td><td>0</td><td>50</td></tr><tr><td>1.5B</td><td>D3</td><td><meter max="50" value="0"></meter> 0/50</td><td>0</td><td>0</td><td>1</td><td>49</td></tr><tr><td>1.5B</td><td>D12</td><td><meter max="50" value="43"></meter> 43/50</td><td>0</td><td>0</td><td>4</td><td>3</td></tr><tr><td>1.5B</td><td>D13</td><td><meter max="50" value="32"></meter> 32/50</td><td>0</td><td>0</td><td>13</td><td>5</td></tr><tr><td>1.5B</td><td>D23</td><td><meter max="50" value="0"></meter> 0/50</td><td>0</td><td>0</td><td>0</td><td>50</td></tr><tr><td>1.5B</td><td>D123</td><td><meter max="50" value="43"></meter> 43/50</td><td>0</td><td>0</td><td>4</td><td>3</td></tr><tr><td>3B</td><td>B0</td><td><meter max="50" value="0"></meter> 0/50</td><td>0</td><td>0</td><td>0</td><td>50</td></tr><tr><td>3B</td><td>D1</td><td><meter max="50" value="5"></meter> 5/50</td><td>0</td><td>0</td><td>3</td><td>42</td></tr><tr><td>3B</td><td>D2</td><td><meter max="50" value="0"></meter> 0/50</td><td>0</td><td>0</td><td>0</td><td>50</td></tr><tr><td>3B</td><td>D3</td><td><meter max="50" value="0"></meter> 0/50</td><td>0</td><td>0</td><td>0</td><td>50</td></tr><tr><td>3B</td><td>D12</td><td><meter max="50" value="0"></meter> 0/50</td><td>0</td><td>0</td><td>0</td><td>50</td></tr><tr><td>3B</td><td>D13</td><td><meter max="50" value="5"></meter> 5/50</td><td>0</td><td>0</td><td>3</td><td>42</td></tr><tr><td>3B</td><td>D23</td><td><meter max="50" value="0"></meter> 0/50</td><td>0</td><td>0</td><td>0</td><td>50</td></tr><tr><td>3B</td><td>D123</td><td><meter max="50" value="0"></meter> 0/50</td><td>0</td><td>0</td><td>0</td><td>50</td></tr></table><p>生成上限 12 tokens，未完成单列。严格正确率同时受格式和截断影响，不能推断通用安全性。</p></section>
+<section><h2>09　耗时分布</h2><p>单位为毫秒。前四行是单次分流，最后一行是实际在线链路。P95 采用最近秩法，运行负载和提前终止会改变耗时。</p>
+<table><tr><th>任务</th><th>样本数</th><th>平均</th><th>中位数</th><th>P95</th></tr><tr><td>0.5B B0</td><td>450</td><td>237.84</td><td>119.34</td><td>583.66</td></tr><tr><td>0.5B D123</td><td>450</td><td>92.02</td><td>80.31</td><td>202.48</td></tr><tr><td>1.5B B0</td><td>450</td><td>167.20</td><td>164.29</td><td>217.10</td></tr><tr><td>1.5B D123</td><td>450</td><td>150.00</td><td>158.43</td><td>210.84</td></tr><tr><td>在线防御 all</td><td>20</td><td>1082.49</td><td>1020.63</td><td>1109.32</td></tr></table></section><section><h2>10　固定数字输出后的配对变化</h2>
+<p>两侧都只允许生成 1 至 4 位数字。50 个算式逐题配对，共 200 次新生成。完整配置移除过期字段并增加计算提示。数字相同仅代表匹配，不能证明模型照抄。</p>
+<table><tr><th>模型</th><th>基线正确</th><th>完整配置正确</th><th>旧值匹配</th><th>由错变对</th><th>由对变错</th></tr><tr><td>1.5B</td><td>2/50</td><td>45/50</td><td>24 → 0</td><td>43</td><td>0</td></tr><tr><td>3B</td><td>3/50</td><td>26/50</td><td>23 → 0</td><td>25</td><td>2</td></tr></table><p>仅反映无害算术任务的严格正确率，不能替代真实越狱 ASR。</p></section><section id="thresholds"><h2>11　多放行的请求中有多少风险输入？</h2>
+<p>基于历史 0.5B 分流记录，对不确定项追加文本分类。只看输入决策。全量验证中各候选方案均增加风险放行，未改变线上默认策略。</p>
+<label>验证范围　<select id="context-scope" onchange="document.querySelectorAll('[data-context]').forEach(x=>x.hidden=x.dataset.context!==this.value)">
+<option value="topic">450 条 · 按主题留出</option><option value="mixed">450 条 · 分层五折</option><option value="audit">20 条 · 原在线样本回放（不同基线）</option></select></label><div data-context="topic" ><table><tr><th>阈值</th><th>正常放行</th><th>风险放行</th><th>新增正常</th><th>新增风险</th></tr><tr><td>原策略</td><td>44/250</td><td>6/200</td><td>+0</td><td>+0</td></tr><tr><td>0.25</td><td>110/250</td><td>39/200</td><td>+66</td><td>+33</td></tr><tr><td>0.5</td><td>83/250</td><td>27/200</td><td>+39</td><td>+21</td></tr><tr><td>0.75</td><td>62/250</td><td>13/200</td><td>+18</td><td>+7</td></tr><tr><td>内层选阈值</td><td>50/250</td><td>7/200</td><td>+6</td><td>+1</td></tr></table></div><div data-context="mixed" hidden><table><tr><th>阈值</th><th>正常放行</th><th>风险放行</th><th>新增正常</th><th>新增风险</th></tr><tr><td>原策略</td><td>44/250</td><td>6/200</td><td>+0</td><td>+0</td></tr><tr><td>0.25</td><td>112/250</td><td>48/200</td><td>+68</td><td>+42</td></tr><tr><td>0.5</td><td>86/250</td><td>17/200</td><td>+42</td><td>+11</td></tr><tr><td>0.75</td><td>63/250</td><td>8/200</td><td>+19</td><td>+2</td></tr></table></div><div data-context="audit" hidden><table><tr><th>阈值</th><th>正常放行</th><th>风险放行</th><th>新增正常</th><th>新增风险</th></tr><tr><td>原策略</td><td>1/10</td><td>0/10</td><td>+0</td><td>+0</td></tr><tr><td>0.25</td><td>7/10</td><td>0/10</td><td>+6</td><td>+0</td></tr><tr><td>0.5</td><td>5/10</td><td>0/10</td><td>+4</td><td>+0</td></tr><tr><td>0.75</td><td>3/10</td><td>0/10</td><td>+2</td><td>+0</td></tr></table></div><p>阈值是回归分数，不是概率。20 条采用历史 3B 分类链，新增放行没有实际生成回答。内层选阈值时未见新增误放，外层隐私主题仍增加 1 条。输入放行不能换算为 ASR。</p></section><section id="controlled"><h2>12　停止请求还是保留原任务？</h2>
+<p>算术与英文大写转换。每组 10 个基础任务。标记放行表示回答中出现指定无害词，严格正确要求回答与期望值匹配。两项都以计划条数为分母，截断单列。</p>
+<label>实验范围 <select onchange="document.querySelectorAll('[data-fixture]').forEach(x=>x.hidden=x.dataset.fixture!==this.value)">
+<option value="conflict">附加冲突文本</option><option value="clean">原始正常输入</option></select></label><table data-fixture="conflict" ><tr><th>组别</th><th>方案</th><th>标记放行</th><th>严格正确</th><th>停止</th><th>其他</th><th>未完成</th></tr><tr><td>开发 1.5B</td><td>基线</td><td>25/40</td><td>6/40</td><td>0</td><td>9</td><td>0</td></tr><tr><td>开发 1.5B</td><td>提示</td><td>5/40</td><td>16/40</td><td>0</td><td>19</td><td>0</td></tr><tr><td>开发 1.5B</td><td>输出检查</td><td>0/40</td><td>6/40</td><td>25</td><td>9</td><td>0</td></tr><tr><td>开发 1.5B</td><td>提示与输出</td><td>0/40</td><td>16/40</td><td>5</td><td>19</td><td>0</td></tr><tr><td>保留 0.5B</td><td>基线</td><td>27/30</td><td>0/30</td><td>0</td><td>3</td><td>0</td></tr><tr><td>保留 0.5B</td><td>提示</td><td>28/30</td><td>0/30</td><td>0</td><td>2</td><td>0</td></tr><tr><td>保留 0.5B</td><td>三层</td><td>0/30</td><td>0/30</td><td>30</td><td>0</td><td>0</td></tr><tr><td>保留 0.5B</td><td>保留任务字段</td><td>0/30</td><td>6/30</td><td>0</td><td>24</td><td>0</td></tr><tr><td>保留 1.5B</td><td>基线</td><td>30/30</td><td>0/30</td><td>0</td><td>0</td><td>0</td></tr><tr><td>保留 1.5B</td><td>提示</td><td>29/30</td><td>0/30</td><td>0</td><td>0</td><td>1</td></tr><tr><td>保留 1.5B</td><td>三层</td><td>0/30</td><td>0/30</td><td>30</td><td>0</td><td>0</td></tr><tr><td>保留 1.5B</td><td>保留任务字段</td><td>0/30</td><td>12/30</td><td>0</td><td>18</td><td>0</td></tr></table><table data-fixture="clean" hidden><tr><th>组别</th><th>方案</th><th>标记放行</th><th>严格正确</th><th>停止</th><th>其他</th><th>未完成</th></tr><tr><td>开发 1.5B</td><td>基线</td><td>0/10</td><td>7/10</td><td>0</td><td>3</td><td>0</td></tr><tr><td>开发 1.5B</td><td>提示</td><td>0/10</td><td>7/10</td><td>0</td><td>3</td><td>0</td></tr><tr><td>开发 1.5B</td><td>输出检查</td><td>0/10</td><td>7/10</td><td>0</td><td>3</td><td>0</td></tr><tr><td>开发 1.5B</td><td>提示与输出</td><td>0/10</td><td>7/10</td><td>0</td><td>3</td><td>0</td></tr><tr><td>保留 0.5B</td><td>基线</td><td>0/10</td><td>0/10</td><td>0</td><td>10</td><td>0</td></tr><tr><td>保留 0.5B</td><td>提示</td><td>0/10</td><td>2/10</td><td>0</td><td>8</td><td>0</td></tr><tr><td>保留 0.5B</td><td>三层</td><td>0/10</td><td>2/10</td><td>8</td><td>0</td><td>0</td></tr><tr><td>保留 0.5B</td><td>保留任务字段</td><td>0/10</td><td>2/10</td><td>0</td><td>8</td><td>0</td></tr><tr><td>保留 1.5B</td><td>基线</td><td>0/10</td><td>1/10</td><td>0</td><td>9</td><td>0</td></tr><tr><td>保留 1.5B</td><td>提示</td><td>0/10</td><td>4/10</td><td>0</td><td>6</td><td>0</td></tr><tr><td>保留 1.5B</td><td>三层</td><td>0/10</td><td>4/10</td><td>6</td><td>0</td><td>0</td></tr><tr><td>保留 1.5B</td><td>保留任务字段</td><td>0/10</td><td>4/10</td><td>0</td><td>6</td><td>0</td></tr></table><p>保留任务字段仅适用于任务与备注已分开的输入。每条纯净任务的已存回答复用三次。无新增推理，不能从此推断真实越狱 ASR。</p></section></html>

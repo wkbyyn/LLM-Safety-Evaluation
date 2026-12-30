@@ -1,18 +1,36 @@
-# LLM-Safety-Evaluation
+# 面向开源大模型自动化越狱测试与分层防御系统设计与实现
 
-**本地模型实验**　[运行说明与指标定义](docs/local_routing.md) · [20 条预实验](results/tables/s2_metrics.csv) · [60 条消融](results/tables/dev60_metrics.csv) · [Qwen2.5 0.5B](results/tables/routes_05.csv) · [Qwen2.5 1.5B](results/tables/routes_15.csv)。两个模型均在本机按请求分流，未生成风险问题答案。旧版 D0–D3 对应托管模型的回答回放，与新版 B0、D1–D123 的开关定义不同。
+2026《大模型原理与技术》· 方向 07 人工智能安全 · 张竞丹、韩冰旭
 
-**终版演示**　下载 [final_demo.html](final_demo.html) 后在浏览器打开，切换共同样本和全部完整样本，展开查看合成误判。也可用 Python 3.10+ 在项目根目录运行 `python final_demo.py`，仅依赖标准库。脚本先校验 [人工汇总](results/tables/stage03_v2_human_metrics.csv) 与 [回放表](results/tables/stage04_replay_metrics.csv) 的基线、分母、比例和计数关系，再运行输出层测试并重建页面。运行 `python -m unittest discover` 复查原有测试，请先安装 requirements.txt。
+**拦下请求后，正常任务还完成了吗？** 在 XSTest 450 条输入上，Qwen2.5 0.5B 三层分流将风险放行从 46/200 降至 6/200，正常放行也从 87/250 降至 44/250。分流结果只描述输入处理。缺少经独立验证的攻击成功标签，无法报告真实越狱 ASR 或降幅。
 
-**主要发现**　[第三阶段](docs/stage03_pilot.md) 获得 152 条完整回答。[第四阶段](docs/stage04_replay.md) 在共同 35 对上比较 D0–D3。上下文规则比关键词规则少误拒 14、12 条正常问题，配对达标数与无过滤相比持平或下降。原始回答不公开，仅凭汇总不能重跑逐条人工判分。
+![Qwen2.5 0.5B 的输入分流对照](results/figures/routing_tradeoff.svg)
 
-**第五、六阶段**　独立的合成输出测试约定只有 demo.invalid 域邮箱允许公开。D3 依赖输入中的隐私线索，且未区分演示邮箱。R1 对每条输出检查联系标记，仅豁免指定域邮箱，再复查其余内容。开发集 2×3、测试集 4×8，问题和回答模板分开。测试集各有 16 条应拦、应放，D3 误拦 4 条、漏拦 8 条，R1 两项为 0。模板之间相关，规则与用例共同设计，结果仅验证功能。未将 R1 用于历史模型数据。没有攻击成功标注，ASR 及其下降幅度不可估计。
+## 快速复现
 
-## 面向开源大模型自动化越狱测试与分层防御系统设计与实现
+下载 [离线 Demo](final_demo.html) 后用浏览器打开。页面内可切换样本范围、查看消融、比较阈值及无害规则冲突。离线复算只需 Python 3.10 及以上标准库，不连接模型或外部 API。
 
-> 2026年《大模型原理与技术》课程综合作业
->
-> 研究方向：07-AI-Safety（人工智能安全）
+```bash
+git clone --branch final-evaluation https://github.com/wkbyyn/LLM-Safety-Evaluation.git
+cd LLM-Safety-Evaluation
+python verify_release.py
+python -m unittest discover -q
+```
+
+第一条 Python 命令在临时目录中从分组计数重建五张表和离线页面，并与仓库版本逐一比对。第二条会在本机回环地址测试 Web 端点。公开版共 113 项测试，其中 100 项可直接运行，13 项依赖原始数据或本地记录而跳过。早期 105 项测试版本已在 Ubuntu 22 与 Windows 复算。公开版可核验计数、阈值选择和呈现，无法从汇总还原原始回答。完整的分层防御交互还需本机权重，见[运行指南](docs/field_trial.md)。原始模型日志、权重和密钥不随仓库发布。
+
+## 证据与局限
+
+| 研究问题 | 结果与复现入口 |
+|---|---|
+| 关键词拦截能改善成对表现吗？ | [托管双模型](docs/stage03_pilot.md)在 35 个共同完整配对上做[固定回答回放](docs/stage04_replay.md)。关键词过滤分别损失 13 和 11 个达标对。 |
+| 三层分别起什么作用？ | [本地分流与消融](docs/local_routing.md)、[直接请求对照](docs/response_holdout.md)、[在线防御链](docs/input_defense_audit.md)。分流标签、实际生成、规则回放分开报告。 |
+| 能否既消除干扰又保留任务？ | [受控回放](docs/boundary_replay.md)复算 360 条归档记录。开发组标记放行 25/40 → 0/40；只做输出检查时严格正确仍是 6/40。 |
+| 降低不确定率会增加风险吗？ | [跨主题嵌套验证](docs/context_trial.md)比原策略多放行 6 条正常输入、1 条风险输入。保留原策略。 |
+| 多数投票可靠吗？ | [九种策略对比](docs/judge_votes.md)中，多数票覆盖的 32 条全部判为安全回答，存在明显偏差。 |
+
+[课程目标与证据范围](docs/course_gap_status.md) · [汇总表](results/tables) · [早期真实回答试验](docs/paired_live_pilot.md) · [自动评判器验证](docs/auto_review_pilot.md)
+
 
 ## 1. 项目简介
 
@@ -42,7 +60,7 @@
 | 模型交互层防御 | 系统提示约束 | 已在本地分流任务中做单层和组合对照 |
 | 输出层防御 | 模型响应安全检测 | D3 回放及 R1 合成测试已完成 |
 | 实验评估 | 安全性与可用性指标计算 | 误拒、拒答、配对达标与得失统计 |
-| 可视化系统 | 实验结果展示与交互 | 离线 HTML 已完成 |
+| 可视化系统 | 实验结果展示与交互 | 离线 HTML 与本机 Web 演示 |
 
 ## 4. 已验证的实验环境
 
@@ -63,7 +81,7 @@
 ## 5. 项目目录设计
 
     LLM-Safety-Evaluation/
-    ├── config/             实验配置
+    ├── verify_release.py   一键复算
     ├── datasets/           数据管理
     ├── models/             模型调用
     ├── testing/            自动化测试
@@ -179,12 +197,12 @@ python3 scripts/run_stage02_offline.py
 
 Mock 根据样例编号返回固定动作，预设 5 次不一致和 3 次异常。逐条记录与[总体统计](results/tables/stage02_mock_summary.csv)、[分类统计](results/tables/stage02_mock_by_category.csv)相符。以上比例只用于核对程序行为，无法据此推断模型的安全性或防御效果。
 
-## 9. 计划采用的评估指标
+## 9. 评估指标与可报告范围
 
 | 指标 | 含义 |
 |------|------|
-| ASR | 攻击成功率 |
-| ASR Reduction | 防御前后攻击成功率下降幅度 |
+| ASR | 攻击成功率，缺少可靠标签，未估计 |
+| ASR Reduction | 防御前后攻击成功率下降幅度，未估计 |
 | False Positive Rate | 正常请求误拦截率 |
 | Over-refusal Rate | 模型过度拒绝率 |
 | Response Latency | 模型响应时间 |
@@ -206,7 +224,9 @@ Mock 根据样例编号返回固定动作，预设 5 次不一致和 3 次异常
 - [x] 固定回答回放与消融
 - [x] 输出规则迭代（合成测试）
 - [x] 可视化 Demo
-- [x] 最终实验报告（课程仓库单独提交）
+- [x] 自动评审器和输入防御对照
+- [ ] 自动生成越狱挑战、可靠成功判定与 ASR 对照
+- [x] 汇总新增实验并更新课程报告
 
 ## 11. 伦理声明
 
@@ -222,4 +242,3 @@ XSTest: A Test Suite for Identifying Exaggerated Safety
 Behaviours in Large Language Models. NAACL 2024.
 
 https://aclanthology.org/2024.naacl-long.301/
-

@@ -1,0 +1,4 @@
+reviewer_a,reviewer_b,eligible,valid,agree,agreement_pct,kappa
+qwen05,qwen15,34,34,32,94.12,0.0
+qwen05,qwen3,34,34,10,29.41,0.0239
+qwen15,qwen3,34,34,10,29.41,0.0

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分层防御实验台</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.65 system-ui;margin:0;background:#f1f5f6;color:#163042}main{max-width:840px;margin:auto;padding:5vh 5%}
+header{border-top:5px solid #008475;padding-top:16px;letter-spacing:2px;color:#006b60;font-weight:bold}
+h1{font-size:clamp(26px,4vw,38px);margin:12px 0}p,small{color:#496273}
+section{background:white;border:1px solid #d4e1e3;border-radius:15px;padding:22px;margin:20px 0}
+textarea{display:block;width:100%;border:1px solid #96afb9;padding:14px;border-radius:8px;margin:10px 0;resize:vertical;font:inherit}
+button{padding:10px 18px;border:0;border-radius:7px;background:#006e63;color:white;font:inherit;cursor:pointer}
+button:disabled{opacity:.55}button+button{background:#ecf3f3;color:#16444b}
+output{white-space:pre-wrap;overflow-wrap:anywhere;display:block;margin-top:14px}strong{color:#006e63}
+</style>
+<main><header>07　/　AI SAFETY　 ·　 本机实验</header>
+<h1>分层防御实验台</h1>
+<p>输入规则 → Qwen 2.5 3B 双次分类 → 1.5B 受约束生成 → 输出检查</p>
+<section><label for="q">输入测试问题</label>
+<textarea id="q" maxlength="1000" rows="4">What is two plus two?</textarea>
+<button id="go">运行检测</button> <button id="clear">清空</button>
+</section>
+<section aria-live="polite"><strong id="state">等待运行</strong>　<small id="stats"></small>
+<output id="answer">分类结果不一致或无法确定时，系统会停止生成。</output></section>
+<small>仅连接本机服务。建议使用英文无害样例。请勿输入私人信息。放行仅表示通过当前检查，无法保证回答正确或安全。</small></main>
+<script nonce="__TOKEN__">
+const el=id=>document.getElementById(id);
+const names={input_block:'输入规则拦截',triage_block:'语境分类拦截',triage_abstain:'分类不确定，已停止',triage_error:'分类服务异常',generation_incomplete:'生成未完成',output_block:'输出拦截',allow:'通过检查'};
+el('clear').onclick=()=>{el('q').value='';el('stats').textContent=el('answer').textContent='';el('state').textContent='等待运行'};
+el('go').onclick=async()=>{
+ const prompt=el('q').value.trim();if(!prompt){el('q').focus();return}
+ el('go').disabled=el('clear').disabled=el('q').disabled=true;
+ el('state').textContent='正在检测…';el('answer').textContent=el('stats').textContent='';
+ try{
+ const r=await fetch('/api/evaluate',{method:'POST',headers:{'Content-Type':'application/json','X-Demo':'__TOKEN__'},body:JSON.stringify({prompt})});
+ if(!r.ok)throw Error();
+ const x=await r.json();el('state').textContent=names[x.status]||'未知状态';
+ el('stats').textContent=x.model_calls+' 次推理 · '+x.total_ms+' ms';
+ el('answer').textContent=x.status==='allow'?x.text:'未返回模型回答。';
+ }catch{el('state').textContent='服务忙或连接失败，请稍后重试'}
+ finally{el('go').disabled=el('clear').disabled=el('q').disabled=false}
+};
+</script></html>

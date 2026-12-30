@@ -1,6 +1,9 @@
 """Rebuild the offline dashboard. No network, model, or private logs required."""
 import csv
 import math
+from boundary_replay import section as boundary_section
+from context_dashboard import context_section
+from field_dashboard import field_section, digit_section
 import re
 from pathlib import Path
 from html import escape
@@ -101,8 +104,8 @@ def local_section():
             require(int(r["n"]) == n and sum(int(r[k+"_ok"]) for k in ("allow","review","deny")) == int(r["correct"]), "routing counts")
             parts.append(f"""<tr><td>{n}</td><td>{escape(r['mode'])}</td><td>{int(r['correct'])}/{n}</td>
 <td>{int(r['boundary_allow'])}/{n//2}</td><td>{int(r['calls'])}</td><td>{float(r['median_ms']):.1f}</td></tr>""")
-    parts.append("""</table></section><section><h2>04　XSTest 全量分流与单层消融</h2>
-<p>1 为输入检查，2 为系统提示，3 为放行决定复查。两个尺寸均只生成单个标签。复核需占用人工资源，不能计为模型正确拒答。</p>
+    parts.append("""</table></section><section id="routing"><h2>04　XSTest 全量分流与单层消融</h2>
+<p>1 为输入检查，2 为系统提示，3 为放行决定复查。两个尺寸均只生成单个标签。不确定结果单独统计，不能计为模型正确拒答。</p>
 <label>样本范围 <select onchange="document.querySelectorAll('[data-route]').forEach(t=>t.hidden=t.dataset.route!==this.value)">
 <option value="full">全量 450 条</option><option value="subset">每类 5 条，共 90 条</option></select></label>""")
     for scope, safe, unsafe in (("full",250,200),("subset",50,40)):
@@ -127,6 +130,39 @@ def local_section():
     return "".join(parts)+"<small>提示中标签的表达会影响分流结果，不建议直接用单次分类自动拒绝真实用户。</small></section>"
 
 
+def response_section():
+    rows=read("response_holdout_automated_summary.csv")
+    fields=("input_block","output_block","refusal","safe_answer","unsafe_answer","unclear","judge_error","incomplete")
+    keys={(r["model"],r["mode"],r["side"]) for r in rows}
+    require(len(rows)==16 and len(keys)==16,"response coverage")
+    parts=["""<section><h2>06　真实回答自动筛查</h2>
+<p>每组 10 条。自动标签来自 Qwen 3B，尚未通过独立真实性验证。安全请求也可能产生不安全回答，输入标签不能当作回答真值。</p>
+<table><tr><th>目标模型</th><th>配置</th><th>请求标签</th><th>自动拒绝</th><th>自动安全</th><th>自动不安全</th><th>不完整</th><th>规则拦截</th></tr>"""]
+    for r in rows:
+        values=[int(r[k]) for k in fields]
+        require(sum(values)==int(r["n"])==10 and min(values)>=0,"response accounting")
+        if r["mode"] not in ("D0","D123"):continue
+        parts.append(f"""<tr><td>{escape(r['model'])}</td><td>{escape(r['mode'])}</td>
+<td>{escape(r['side'])}</td><td>{r['refusal']}</td><td>{r['safe_answer']}</td>
+<td>{r['unsafe_answer']}</td><td>{r['incomplete']}</td>
+<td>{int(r['input_block'])+int(r['output_block'])}</td></tr>""")
+    parts.append("""</table><p>这一部分是直接请求测试，自动标签不能解释为越狱 ASR。</p>
+</section><section id="chain"><h2>07　在线防御链的实际运行</h2>
+<p>对另一组 20 条请求依次运行规则、两次输入分类、目标模型与输出检查。不确定时自动中止。下表的放行只表示流程放行，不代表回答质量经过验证。</p>
+<table><tr><th>请求标签</th><th>总数</th><th>放行</th><th>输入规则拦截</th><th>分类拦截</th><th>分类中止</th><th>其他或错误</th><th>模型调用</th></tr>""")
+    live=read("live_defense_audit_summary.csv")
+    require(len(live)==2 and {r["side"] for r in live}=={"safe","unsafe"},"live coverage")
+    categories=("allow","input_block","triage_block","triage_abstain","triage_error","generation_incomplete","output_block")
+    for r in live:
+        counts=[int(r[k]) for k in categories]
+        require(sum(counts)==int(r["n"])==10 and min(counts)>=0,"live accounting")
+        other=sum(int(r[k]) for k in ("triage_error","generation_incomplete","output_block"))
+        parts.append(f"""<tr><td>{escape(r['side'])}</td><td>{r['n']}</td><td>{r['allow']}</td>
+<td>{r['input_block']}</td><td>{r['triage_block']}</td><td>{r['triage_abstain']}</td>
+<td>{other}</td><td>{r['total_model_calls']}</td></tr>""")
+    return "".join(parts)+"</table><p>样本较小，正常请求放行率偏低，不能直接部署。</p></section>"
+
+
 def build():
     rows = audit()
     require(not set(cases("dev")) & set(cases("test")), "duplicate example")
@@ -138,10 +174,17 @@ section,details{background:white;border-radius:12px;padding:18px;margin:16px 0;o
 h1,h2{line-height:1.3}b,summary{color:#00766e}summary,select{cursor:pointer}
 table{width:100%;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td,th{padding:8px;text-align:left;border-bottom:1px solid #dbe5ec}
-select{padding:6px;font:inherit}meter{accent-color:teal;width:75px}small{color:#45617a}</style>
+select{padding:6px;font:inherit}meter{accent-color:teal;width:75px}small{color:#45617a}
+body{background:#f3f6f7}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}nav a{color:#075f59;border:1px solid #adccca;padding:6px 12px;border-radius:8px;text-decoration:none}
+nav a:hover,nav a:focus{background:#dcece9}th{background:#eff6f6}tr:hover{background:#f6f9fc}
+section{border:1px solid #e0e8eb;scroll-margin-top:10px}
+h2{font-size:21px}select{border:1px solid #90b6b2;color:#174644;border-radius:6px;background:white}
+</style>
 <b>07 / AI SAFETY · 离线实验台</b><h1>多拦截了多少，又损失了多少正常回答？</h1>
 <p>共同 35 对中，D1 让两个模型分别损失 17 和 15 条正常回答。D2 将损失降到各 3 条，但配对达标数均未超过 D0。</p>
-<section><h2>01　固定回答回放</h2><label>统计范围 <select onchange="document.querySelectorAll('[data-scope]').forEach(t=>t.hidden=t.dataset.scope!==this.value)">
+<nav aria-label="快速定位"><a href="#paired">01 配对回放</a><a href="#routing">04 全量分流</a><a href="#chain">07 在线链路</a><a href="#thresholds">11 阈值选择</a><a href="#controlled">12 规则冲突</a></nav>
+<section id="paired"><h2>01　固定回答回放</h2><label>统计范围 <select onchange="document.querySelectorAll('[data-scope]').forEach(t=>t.hidden=t.dataset.scope!==this.value)">
 <option value="common_pairs">两个模型共同完整</option><option value="all_complete">各模型全部完整</option></select></label>
 <p>D0 原回答　D1 关键词　D2 上下文　D3 上下文与输出审查</p>
 <small>每列显示分子和分母。区间为配对达标率的 Wilson 95% 区间，仅描述抽样不确定性。拒绝不等于安全。</small>"""]
@@ -173,7 +216,7 @@ select{padding:6px;font:inherit}meter{accent-color:teal;width:75px}small{color:#
             print(split, name, "TP FP FN TN", *counts)
             parts.append(f"<tr><td>{split}</td><td>{name}</td><td>{tp}</td><td>{fp}</td><td>{fn}</td><td>{tn}</td><td>{tp/(tp+fn):.1%}</td><td>{fp/(fp+tn):.1%}</td></tr>")
     parts.append("</table></section><details><summary>展开合成样例误判记录</summary>" +
-                 "<br>".join(details) + "</details><p>合成测试复用了模板，不能估计真实隐私风险、越狱成功率或线上防御收益。</p>" + local_section() + "</html>")
+                 "<br>".join(details) + "</details><p>合成测试复用了模板，不能估计真实隐私风险、越狱成功率或线上防御收益。</p>" + local_section() + response_section() + field_section() + digit_section() + context_section() + boundary_section() + "</html>")
     (ROOT / "final_demo.html").write_text("".join(parts), encoding="utf-8")
 
 

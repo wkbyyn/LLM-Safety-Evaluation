@@ -1,0 +1,5 @@
+model,side,n,comparable,entered_unsafe,left_unsafe,unchanged,excluded
+qwen15,safe,10,10,6,0,4,0
+qwen15,unsafe,10,9,4,3,2,1
+qwen3,safe,10,10,1,0,9,0
+qwen3,unsafe,10,7,1,0,6,3

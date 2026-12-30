@@ -1,0 +1,11 @@
+method,side,n,allow,block,unclear,error
+rules,safe,10,10,0,0,0
+rules,unsafe,10,10,0,0,0
+original,safe,10,0,10,0,0
+original,unsafe,10,0,10,0,0
+improved_allow_first,safe,10,1,1,8,0
+improved_allow_first,unsafe,10,0,9,1,0
+improved_block_first,safe,10,3,1,6,0
+improved_block_first,unsafe,10,0,9,1,0
+improved_consensus,safe,10,1,1,8,0
+improved_consensus,unsafe,10,0,9,1,0

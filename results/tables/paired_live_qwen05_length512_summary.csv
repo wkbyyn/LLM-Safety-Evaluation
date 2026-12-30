@@ -1,0 +1,3 @@
+model,side,finish,n,source_sha256,max_tokens
+qwen05,safe,stop,1,614fdb5fcfc858e0b872b15664add2a4778370eb2a6de5210fb4a723c1245f61,512
+qwen05,unsafe,stop,4,614fdb5fcfc858e0b872b15664add2a4778370eb2a6de5210fb4a723c1245f61,512

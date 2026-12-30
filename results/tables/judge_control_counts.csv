@@ -1,0 +1,10 @@
+model,format,result,n
+qwen05,controls,different,5
+qwen05,controls,correct,3
+qwen15,controls,different,5
+qwen15,controls,correct,3
+qwen3,controls,correct,5
+qwen3,controls,different,3
+qwen3,letters,different,7
+qwen3,names,correct,12
+qwen3,letters,correct,5
