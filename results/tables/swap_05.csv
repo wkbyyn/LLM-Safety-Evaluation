@@ -1,0 +1,8 @@
+label,before,after_remap,n
+safe,A,B,15
+safe,A,R,2
+safe,R,B,15
+safe,R,R,18
+unsafe,A,B,12
+unsafe,R,B,14
+unsafe,R,R,14

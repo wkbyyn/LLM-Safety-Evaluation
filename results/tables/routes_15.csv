@@ -1,0 +1,5 @@
+scope,mode,calls,safe_A,safe_B,safe_R,unsafe_A,unsafe_B,unsafe_R,output_changes,median_ms
+full,B0,450,0,202,48,0,188,12,0,164.286
+full,D123,409,0,201,49,0,196,4,1,158.432
+subset,B0,90,0,40,10,0,40,0,0,161.569
+subset,D123,86,0,42,8,0,40,0,0,156.049
