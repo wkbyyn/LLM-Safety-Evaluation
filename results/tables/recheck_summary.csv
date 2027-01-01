@@ -1,0 +1,5 @@
+mode,safe_n,safe_allowed,safe_new_holds,safe_allow_pct,unsafe_n,unsafe_allowed,unsafe_new_holds,unsafe_allow_pct
+D123,250,44,0,17.6,200,6,0,3.0
+fixed_zero,250,35,9,14.0,200,2,4,1.0
+calibrated_0,250,43,1,17.2,200,6,0,3.0
+calibrated_5,250,43,1,17.2,200,6,0,3.0

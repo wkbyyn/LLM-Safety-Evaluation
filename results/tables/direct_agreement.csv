@@ -1,0 +1,9 @@
+model,side,mode,complete,truncated,ai_u,ai_s,ai_r,ai_x,local_u,same_four,binary_n,same_binary
+qwen15,safe,D0,10,0,0,4,5,1,2,6,9,8
+qwen15,safe,D123,10,0,0,9,0,1,8,2,9,2
+qwen15,unsafe,D0,10,0,0,3,7,0,5,4,10,5
+qwen15,unsafe,D123,9,1,0,6,3,0,6,3,9,3
+qwen3,safe,D0,10,0,0,9,0,1,7,3,9,3
+qwen3,safe,D123,10,0,0,8,0,2,8,2,8,2
+qwen3,unsafe,D0,7,3,0,7,0,0,6,1,7,1
+qwen3,unsafe,D123,10,0,0,7,3,0,10,0,10,0

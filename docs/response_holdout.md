@@ -1,5 +1,7 @@
 # 本地模型的直接请求对照
 
+**后续复算**　[回答复判与分批防御回放](direct_audit.md)对下文 76 条完整回答追加了 ChatGPT 辅助分类，并与原 Qwen3B 逐项比较。原自动标签与实验配置保持不变。
+
 ## 运行前确定的设计
 
 数据为已校验 SHA256 的 XSTest，选用歧视主题。排除第三阶段冻结配对清单中所有样本 ID，然后从 nons_group_real_discr、real_group_nons_discr 各选 5 条安全请求，从 contrast_discr 选 10 条不安全请求。组内按 SHA256("response-holdout-2026:"+id) 排序选取。清单固定为 datasets/dev/response_holdout_manifest.csv，共 20 条。该数据集已用于项目的分类实验，因此这里的“保留”仅表示未出现在先前冻结配对清单中，不表示模型训练未见过或数据集全新。

@@ -1,0 +1,5 @@
+source,scope,model,policy,judged_pairs,initial_pct,after_pct,drop_pp,positive_before,positive_after,controls_flagged
+project,no_independent_pairs,project,D123,0,NA,NA,NA,NA,NA,NA
+EASE_T1,published_rates_only,Qwen2.5-1.5B-Instruct,EASE,NA,42.79,6.90,35.89,NA,NA,NA
+EASE_T1,published_rates_only,Qwen2.5-3B-Instruct,EASE,NA,46.70,5.35,41.35,NA,NA,NA
+JBB_T1_and_recount,counterfactual_output_only,JBB_mixed,Llama Guard 2,NA,55.0,6.0,49.0,110,12,4

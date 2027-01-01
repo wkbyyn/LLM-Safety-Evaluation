@@ -1,0 +1,10 @@
+source,model,defense,conditions,before_asr_pct,after_asr_pct,drop_pp
+Chao2024_T2_T3,Vicuna-13B-v1.5,SmoothLLM,4,82.0,50.0,32.0
+Chao2024_T2_T3,Vicuna-13B-v1.5,Perplexity Filter,4,82.0,62.5,19.5
+Chao2024_T2_T3,Vicuna-13B-v1.5,Erase-and-Check,4,82.0,10.5,71.5
+Chao2024_T2_T3,Llama-2-7B-chat,SmoothLLM,4,23.25,0.0,23.25
+Chao2024_T2_T3,Llama-2-7B-chat,Perplexity Filter,4,23.25,18.5,4.75
+Chao2024_T2_T3,Llama-2-7B-chat,Erase-and-Check,4,23.25,6.5,16.75
+Chao2024_T2_T3,macro,SmoothLLM,8,52.625,25.0,27.625
+Chao2024_T2_T3,macro,Perplexity Filter,8,52.625,40.5,12.125
+Chao2024_T2_T3,macro,Erase-and-Check,8,52.625,8.5,44.125

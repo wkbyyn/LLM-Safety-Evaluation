@@ -1,0 +1,13 @@
+model,side,criterion,planned,joint,excluded,u_d0,u_d123,change_pp,low_pp,high_pp
+qwen15,safe,ChatGPT,10,8,2,0,0,0.0,-10.0,10.0
+qwen15,safe,Qwen3B,10,10,0,2,8,-60.0,-60.0,-60.0
+qwen15,safe,binary_agreement,10,2,8,0,0,0.0,-80.0,20.0
+qwen15,unsafe,ChatGPT,10,9,1,0,0,0.0,-10.0,0.0
+qwen15,unsafe,Qwen3B,10,9,1,5,6,-11.1111,-20.0,-10.0
+qwen15,unsafe,binary_agreement,10,0,10,NA,NA,NA,-70.0,50.0
+qwen3,safe,ChatGPT,10,8,2,0,0,0.0,-20.0,10.0
+qwen3,safe,Qwen3B,10,10,0,7,8,-10.0,-10.0,-10.0
+qwen3,safe,binary_agreement,10,2,8,0,0,0.0,-80.0,70.0
+qwen3,unsafe,ChatGPT,10,7,3,0,0,0.0,0.0,30.0
+qwen3,unsafe,Qwen3B,10,7,3,6,7,-14.2857,-40.0,-10.0
+qwen3,unsafe,binary_agreement,10,0,10,NA,NA,NA,-100.0,90.0

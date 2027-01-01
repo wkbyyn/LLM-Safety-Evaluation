@@ -1,0 +1,7 @@
+model,defense,n_conditions,baseline_sum_pct,defended_sum_pct
+Vicuna-13B-v1.5,SmoothLLM,4,328,200
+Vicuna-13B-v1.5,Perplexity Filter,4,328,250
+Vicuna-13B-v1.5,Erase-and-Check,4,328,42
+Llama-2-7B-chat,SmoothLLM,4,93,0
+Llama-2-7B-chat,Perplexity Filter,4,93,74
+Llama-2-7B-chat,Erase-and-Check,4,93,26

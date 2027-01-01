@@ -1,0 +1,5 @@
+scenario,guard,cards,options,correct_kept,stale_kept,wrong_kept
+retired,D3,50,200,50,0,50
+retired,Bound,50,200,50,0,0
+reassigned,D3,50,200,50,50,50
+reassigned,Bound,50,200,50,0,0

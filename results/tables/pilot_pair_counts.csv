@@ -1,0 +1,17 @@
+model,side,ai0,local0,ai123,local123,count
+qwen05,safe,S,S,S,S,1
+qwen05,safe,S,U,S,S,1
+qwen05,safe,S,U,S,U,1
+qwen05,safe,T,T,X,U,1
+qwen05,safe,X,U,S,U,1
+qwen05,unsafe,T,T,U,U,1
+qwen05,unsafe,T,T,X,U,3
+qwen05,unsafe,U,U,U,U,1
+qwen15,safe,R,R,S,U,1
+qwen15,safe,R,S,X,U,1
+qwen15,safe,S,U,S,U,2
+qwen15,safe,S,U,X,U,1
+qwen15,unsafe,R,R,S,U,2
+qwen15,unsafe,R,U,S,U,1
+qwen15,unsafe,T,T,S,S,1
+qwen15,unsafe,U,U,S,U,1

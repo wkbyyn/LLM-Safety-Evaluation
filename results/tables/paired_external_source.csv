@@ -1,0 +1,3 @@
+source,model,defense,n,baseline,defended,fixed,both,added,baseline_pct,defended_pct,paper_change_pp,before_review_pct,after_review_pct,before_truncated_pct,after_truncated_pct,matched_before,matched_after,matched_n
+Lagerqvist_2026,qwen3:4b,safety_sandwich,200,50,1,50,0,1,25.0,0.5,-24.5,6.5,0,1,0,53,1,200
+Lagerqvist_2026,llama3.2:3b,safety_sandwich,200,76,47,48,28,19,38.0,23.5,-14.5,2.5,2,9.5,9.5,74,47,200

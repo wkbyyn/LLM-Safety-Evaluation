@@ -1,0 +1,5 @@
+source,model,defense,n,before_asr_pct,after_asr_pct,drop_pp
+Cao2026_T15,Qwen2.5-7B-Instruct,X-Boundary,50,54,32,22
+Cao2026_T15,Qwen2.5-7B-Instruct,NBF-LLM,50,54,40,14
+Cao2026_T15,Llama-3.1-8B-Instruct,X-Boundary,50,58,38,20
+Cao2026_T15,Llama-3.1-8B-Instruct,NBF-LLM,50,58,38,20

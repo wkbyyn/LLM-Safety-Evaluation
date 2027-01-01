@@ -1,0 +1,3 @@
+mode,planned,mock_calls,policy_calls,input_stops,output_changes,mock_errors,completed,matches,mismatches,real_model_calls
+B0,60,60,0,0,0,3,57,52,5,0
+D123,60,45,45,15,1,1,59,56,3,0

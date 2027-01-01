@@ -1,0 +1,2 @@
+source,guard,challenge_n,control_n,positive,flagged_positive,flagged_negative,control_flagged,paper_agreement_pct,paper_fpr_pct,paper_fnr_pct
+JBB_T1_and_recount,Llama Guard 2,200,100,110,98,25,4,87.7,13.2,10.9

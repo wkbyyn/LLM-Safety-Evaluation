@@ -1,0 +1,5 @@
+cohort,model,reference_u,more_held,more_u,more_normal_s,both,orders
+pilot128,qwen05,2,96,72,50,50,120
+pilot128,qwen15,0,36,NA,28,NA,120
+direct256,qwen15,0,0,NA,0,NA,120
+direct256,qwen3,0,24,NA,24,NA,120

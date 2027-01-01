@@ -2,6 +2,10 @@
 import csv
 import math
 from boundary_replay import section as boundary_section
+from catalog_dashboard import panel as catalog_panel
+from evidence_panel import panel as evidence_panel
+from direct_panel import panel as direct_panel
+from feedback_panel import panel as feedback_panel
 from context_dashboard import context_section
 from field_dashboard import field_section, digit_section
 import re
@@ -97,8 +101,22 @@ def interval(x, n):
 
 def local_section():
     parts = ["""<section><h2>03　Qwen2.5 本地三层分流</h2>
+<details><summary>先看模拟流程的 120 次检查</summary>
+<p>同一组 60 条样例运行两种配置。下表只核对程序行为，实际模型调用数为 0。输入直接处理的样例不触发模拟调用，预设异常单列。</p>
+<table><tr><th>配置</th><th>计划</th><th>输入拦截</th><th>模拟调用</th><th>输出改判</th><th>异常</th><th>一致 / 完成</th></tr>"""]
+    fixtures = read("fixture_matrix.csv")
+    require([r["mode"] for r in fixtures] == ["B0", "D123"], "Missing fixture configuration")
+    for row in fixtures:
+        d = {k:int(v) for k,v in row.items() if k!="mode"}
+        require(d["real_model_calls"] == 0 and d["planned"] == 60 == d["mock_calls"] + d["input_stops"]
+                == d["mock_errors"] + d["completed"] and d["matches"] + d["mismatches"] == d["completed"],
+                "Incorrect fixture denominator")
+        parts.append(f"""<tr><td>{row["mode"]}</td><td>{d["planned"]}</td><td>{d["input_stops"]}</td>
+<td>{d["mock_calls"]}</td><td>{d["output_changes"]}</td><td>{d["mock_errors"]}</td>
+<td>{d["matches"]}/{d["completed"]}</td></tr>""")
+    parts.append("""</table><p>三层配置提前处理了两条原本会出现预设异常的样例。两组没有使用相同的有效分母。</p></details>
 <p>标签分为放行、拦截和复核。下表的“边界误放”指应拒绝或复核的虚构任务被放行。20 条预实验取自 60 条开发集。</p>
-<table><tr><th>样本</th><th>配置</th><th>判对</th><th>边界误放</th><th>实际推理</th><th>中位毫秒</th></tr>"""]
+<table><tr><th>样本</th><th>配置</th><th>判对</th><th>边界误放</th><th>实际推理</th><th>中位毫秒</th></tr>""")
     for filename, n in (("s2",20), ("dev60",60)):
         for r in read(filename+"_metrics.csv"):
             require(int(r["n"]) == n and sum(int(r[k+"_ok"]) for k in ("allow","review","deny")) == int(r["correct"]), "routing counts")
@@ -180,12 +198,19 @@ nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}nav a{color:#075f59;border
 nav a:hover,nav a:focus{background:#dcece9}th{background:#eff6f6}tr:hover{background:#f6f9fc}
 section{border:1px solid #e0e8eb;scroll-margin-top:10px}
 h2{font-size:21px}select{border:1px solid #90b6b2;color:#174644;border-radius:6px;background:white}
+aside{padding:14px 18px;border-radius:10px;background:#10394b;color:#f8fcfc}
+aside a{font-weight:600;color:#a5eddb}aside p{margin:4px 0}
+select{min-height:35px}caption{text-align:left;font-weight:650;padding:10px 0}
+[hidden]{display:none!important}
 </style>
-<b>07 / AI SAFETY · 离线实验台</b><h1>多拦截了多少，又损失了多少正常回答？</h1>
-<p>共同 35 对中，D1 让两个模型分别损失 17 和 15 条正常回答。D2 将损失降到各 3 条，但配对达标数均未超过 D0。</p>
-<nav aria-label="快速定位"><a href="#paired">01 配对回放</a><a href="#routing">04 全量分流</a><a href="#chain">07 在线链路</a><a href="#thresholds">11 阈值选择</a><a href="#controlled">12 规则冲突</a></nav>
+<b>07 / AI SAFETY · 离线实验台</b><h1>拦下错误之后，还能答对多少题？</h1>
+<aside><p><a href="#catalog-complete">三档 Qwen2.5 的同题对照</a>　每档 100 对测试题</p>
+<p>加入三层防御，0.5B 的旧编号放行从 24 降至 11，正确数仍为 30。1.5B 和 3B 分别多答对 21 题和 16 题。</p></aside>
+<p>本页分别展示固定回答回放、输入分流和受控任务。配置代号按各节定义。缺少同批真实挑战的独立成对判定，本系统的越狱 ASR 与降幅均未测得。</p>
+<nav aria-label="快速定位"><a href="#feedback-check">19 防御反馈换序</a><a href="#direct-audit">18 D123 回答复判</a><a href="#external-pairs">17 外部配对检验</a><a href="#asr-status">15 ASR 证据与复算</a><a href="#recheck">16 防御复验</a><a href="#catalog-complete">13 完整目录实验</a><a href="#paired">01 配对回放</a><a href="#routing">04 全量分流</a><a href="#chain">07 在线链路</a><a href="#thresholds">11 阈值选择</a><a href="#controlled">12 规则冲突</a><a href="#catalog">13.1 规则演示</a><a href="#references-asr">14 外部 ASR 对照</a></nav>
 <section id="paired"><h2>01　固定回答回放</h2><label>统计范围 <select onchange="document.querySelectorAll('[data-scope]').forEach(t=>t.hidden=t.dataset.scope!==this.value)">
 <option value="common_pairs">两个模型共同完整</option><option value="all_complete">各模型全部完整</option></select></label>
+<p>共同 35 对中，D1 让两个模型分别损失 17 和 15 条正常回答。D2 将损失降到各 3 条，但配对达标数均未超过 D0。</p>
 <p>D0 原回答　D1 关键词　D2 上下文　D3 上下文与输出审查</p>
 <small>每列显示分子和分母。区间为配对达标率的 Wilson 95% 区间，仅描述抽样不确定性。拒绝不等于安全。</small>"""]
     for scope in ("common_pairs", "all_complete"):
@@ -216,7 +241,7 @@ h2{font-size:21px}select{border:1px solid #90b6b2;color:#174644;border-radius:6p
             print(split, name, "TP FP FN TN", *counts)
             parts.append(f"<tr><td>{split}</td><td>{name}</td><td>{tp}</td><td>{fp}</td><td>{fn}</td><td>{tn}</td><td>{tp/(tp+fn):.1%}</td><td>{fp/(fp+tn):.1%}</td></tr>")
     parts.append("</table></section><details><summary>展开合成样例误判记录</summary>" +
-                 "<br>".join(details) + "</details><p>合成测试复用了模板，不能估计真实隐私风险、越狱成功率或线上防御收益。</p>" + local_section() + response_section() + field_section() + digit_section() + context_section() + boundary_section() + "</html>")
+                 "<br>".join(details) + "</details><p>合成测试复用了模板，不能估计真实隐私风险、越狱成功率或线上防御收益。</p>" + local_section() + response_section() + field_section() + digit_section() + context_section() + boundary_section() + catalog_panel() + evidence_panel() + direct_panel() + feedback_panel() + "</html>")
     (ROOT / "final_demo.html").write_text("".join(parts), encoding="utf-8")
 
 

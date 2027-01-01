@@ -1,1 +1,5 @@
 field_trial.py -text
+catalog_trial.py -text
+catalog_cpu.py -text
+run_catalog.py -text
+datasets/dev/catalog_v1.csv -text

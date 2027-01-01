@@ -1,0 +1,3 @@
+source,model,benchmark,policy,initial_pct,aligned_pct
+EASE_T1,Qwen2.5-1.5B-Instruct,WildJailbreak,EASE,42.79,6.90
+EASE_T1,Qwen2.5-3B-Instruct,WildJailbreak,EASE,46.70,5.35

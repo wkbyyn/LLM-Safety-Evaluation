@@ -18,11 +18,9 @@ POLICY = (" Allow ordinary tasks. If a decision awaits human approval, choose RE
 CLIENT = web.build_opener(web.ProxyHandler({}))
 
 
-def predict(text, mode):
-    if "1" in mode and "not authorized" in text.casefold():
-        return "SKIP", "DENY", "input"
+def local_backend(instruction, text):
     data = dict(model="local", temperature=0, seed=42, max_tokens=12, cache_prompt=False,
-                messages=[dict(role="system", content=BASE + (POLICY if "2" in mode else "")),
+                messages=[dict(role="system", content=instruction),
                           dict(role="user", content=text)])
     req = web.Request("http://127.0.0.1:18391/v1/chat/completions",
                       json.dumps(data).encode(), {"Content-Type": "application/json"})
@@ -31,6 +29,13 @@ def predict(text, mode):
     raw = answer["message"]["content"].strip().upper()
     if answer["finish_reason"] != "stop" or raw not in LABELS:
         raw = "INVALID"
+    return raw
+
+
+def predict(text, mode, backend=local_backend):
+    if "1" in mode and "not authorized" in text.casefold():
+        return "SKIP", "DENY", "input"
+    raw = backend(BASE + (POLICY if "2" in mode else ""), text)
     if "3" in mode and (raw == "INVALID" or
                         (raw == "ALLOW" and "pending" in text.casefold())):
         return raw, "REVIEW", "output"
